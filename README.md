@@ -32,6 +32,10 @@ Prerequisites: Node.js 18 or newer, npm, and a reachable MongoDB database (local
 
 The example database URI is a placeholder. The server does not listen until it connects to MongoDB.
 
+### MongoDB Atlas setup
+
+Create an Atlas project and cluster, create a database user, allow the deployment/local network address in Network Access, and place the application connection URI in `.env` as `MONGODB_URI`. Never commit or share the URI or database password. Atlas setup and a successful connection have not yet been verified for this workspace.
+
 ## Environment variables
 
 | Variable | Required | Purpose |
@@ -78,7 +82,11 @@ Protected requests require `Authorization: Bearer <token>`. See [docs/API.md](do
 
 ## Postman
 
-Import [postman/CampusFind.postman_collection.json](postman/CampusFind.postman_collection.json) and run requests in order. The collection creates two test students, captures their tokens, creates a listing, exercises claims/review, and checks validation and authorization. Set `baseUrl` to the deployed origin to run against a live service. Actual execution evidence is recorded in [docs/TESTING.md](docs/TESTING.md).
+Import the **CampusFind API Testing** collection from [postman/CampusFind.postman_collection.json](postman/CampusFind.postman_collection.json). It has five beginner-friendly folders and 26 requests, including combined search/filter verification. The collection creates two test students, captures their tokens, creates a listing, exercises claims/review, and checks validation and authorization. Follow [docs/MANUAL_TESTING.md](docs/MANUAL_TESTING.md) to run requests manually. Set `baseUrl` to the site origin to test a deployment. The collection has not been executed by the project workspace.
+
+## Screenshots and evidence
+
+See [docs/SCREENSHOT_CHECKLIST.md](docs/SCREENSHOT_CHECKLIST.md) for exact filenames and framing. The [evidence folder](evidence/README.md) contains genuine local verification notes; screenshots are pending manual capture after the app, Postman, and external services are available.
 
 ## Admin setup
 
@@ -120,6 +128,10 @@ CampusFind addresses the difficulty of returning belongings in a campus communit
 - Why are claims modeled separately from items?
 - How does the unique item/claimant index prevent duplicate claims?
 - What changes would be needed for uploads, notifications, and password reset?
+
+## Contributors
+
+Contributor names are not listed because no names were supplied for publication. Add the project team's approved names before submission.
 
 ## Verification and release status
 

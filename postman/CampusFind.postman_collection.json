@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "CampusFind - Campus Lost & Found Portal API",
-    "description": "Ordered CampusFind integration checks. Creates owner and claimant accounts, captures tokens, and exercises listing and claim workflows.",
+    "name": "CampusFind API Testing",
+    "description": "Manual-run CampusFind API collection. Run folders top to bottom; the collection creates owner/claimant accounts and captures tokens, itemId, and claimId.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -48,668 +48,770 @@
   ],
   "item": [
     {
-      "name": "Health check",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/health"
-      },
-      "event": [
+      "name": "1. Setup and public browsing",
+      "description": "Health, public listings, owner registration, login, and profile verification.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('API healthy',()=>pm.response.to.have.status(200));",
-              "pm.test('success true',()=>pm.expect(pm.response.json().success).to.eql(true));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Get all items",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/items"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Items endpoint responds',()=>pm.response.to.have.status(200));",
-              "pm.test('items array exists',()=>pm.expect(pm.response.json().items).to.be.an('array'));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Register item owner",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"name\":\"CampusFind Item Owner\",\"email\":\"{{ownerEmail}}\",\"password\":\"{{ownerPassword}}\"}"
-        },
-        "url": "{{baseUrl}}/api/auth/register"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Registered or already exists',()=>pm.expect([201,409]).to.include(pm.response.code));",
-              "if(pm.response.code===201){const d=pm.response.json();pm.collectionVariables.set('token',d.token);pm.collectionVariables.set('ownerToken',d.token);}"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Login item owner",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"email\":\"{{ownerEmail}}\",\"password\":\"{{ownerPassword}}\"}"
-        },
-        "url": "{{baseUrl}}/api/auth/login"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Owner login succeeds',()=>pm.response.to.have.status(200));",
-              "const d=pm.response.json();pm.collectionVariables.set('token',d.token);pm.collectionVariables.set('ownerToken',d.token);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Current user",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{ownerToken}}"
-          }
-        ],
-        "url": "{{baseUrl}}/api/auth/me"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Profile returned',()=>pm.response.to.have.status(200));",
-              "pm.test('Profile includes email',()=>pm.expect(pm.response.json().user).to.have.property('email'));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Create item",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{ownerToken}}"
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health",
+            "description": "Start here. Confirms that the CampusFind API is reachable."
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"type\":\"found\",\"title\":\"CampusFind test umbrella\",\"description\":\"Black umbrella found near the main library entrance.\",\"category\":\"Other\",\"location\":\"Main Library\",\"date\":\"{{$isoTimestamp}}\"}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('API healthy',()=>pm.response.to.have.status(200));",
+                  "pm.test('success true',()=>pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Start here. Confirms that the CampusFind API is reachable."
         },
-        "url": "{{baseUrl}}/api/items"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Item created',()=>pm.response.to.have.status(201));",
-              "pm.collectionVariables.set('itemId',pm.response.json().item._id);",
-              "pm.test('Created item includes owner',()=>pm.expect(pm.response.json().item).to.have.property('owner'));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Get my items",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{ownerToken}}"
-          }
-        ],
-        "url": "{{baseUrl}}/api/items/mine"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('My items returned',()=>pm.response.to.have.status(200));",
-              "pm.test('Created item appears',()=>pm.expect(pm.response.json().items.some(i=>i._id===pm.collectionVariables.get('itemId'))).to.eql(true));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Update item",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{ownerToken}}"
+          "name": "Get all items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/items",
+            "description": "Public listing endpoint. Returns an items array, which may be empty on a new database."
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"title\":\"CampusFind test umbrella updated\"}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Items endpoint responds',()=>pm.response.to.have.status(200));",
+                  "pm.test('items array exists',()=>pm.expect(pm.response.json().items).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Public listing endpoint. Returns an items array, which may be empty on a new database."
         },
-        "url": "{{baseUrl}}/api/items/{{itemId}}"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Owner can update item',()=>pm.response.to.have.status(200));",
-              "pm.test('Updated title returned',()=>pm.expect(pm.response.json().item.title).to.eql('CampusFind test umbrella updated'));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Get single item",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/items/{{itemId}}"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Item details returned',()=>pm.response.to.have.status(200));",
-              "pm.test('Item ID matches',()=>pm.expect(pm.response.json().item._id).to.eql(pm.collectionVariables.get('itemId')));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Invalid item ID",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/items/not-a-valid-id"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Invalid ID rejected',()=>pm.expect([400,404]).to.include(pm.response.code));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Owner cannot claim own item",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{ownerToken}}"
+          "name": "Register item owner",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"CampusFind Item Owner\",\"email\":\"{{ownerEmail}}\",\"password\":\"{{ownerPassword}}\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Creates the owner test account. A 409 is accepted when reusing the collection account."
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"message\":\"I am the owner of this item.\"}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Registered or already exists',()=>pm.expect([201,409]).to.include(pm.response.code));",
+                  "if(pm.response.code===201){const d=pm.response.json();pm.collectionVariables.set('token',d.token);pm.collectionVariables.set('ownerToken',d.token);}"
+                ]
+              }
+            }
+          ],
+          "description": "Creates the owner test account. A 409 is accepted when reusing the collection account."
         },
-        "url": "{{baseUrl}}/api/claims/{{itemId}}"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Self-claim rejected',()=>pm.response.to.have.status(400));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Register claimant",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"name\":\"CampusFind Claimant\",\"email\":\"{{claimantEmail}}\",\"password\":\"{{claimantPassword}}\"}"
-        },
-        "url": "{{baseUrl}}/api/auth/register"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Claimant registered or exists',()=>pm.expect([201,409]).to.include(pm.response.code));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Login claimant",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"email\":\"{{claimantEmail}}\",\"password\":\"{{claimantPassword}}\"}"
-        },
-        "url": "{{baseUrl}}/api/auth/login"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Claimant login succeeds',()=>pm.response.to.have.status(200));",
-              "pm.collectionVariables.set('claimantToken',pm.response.json().token);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Submit claim",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{claimantToken}}"
+          "name": "Login item owner",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{ownerEmail}}\",\"password\":\"{{ownerPassword}}\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Signs in as the listing owner and captures token and ownerToken."
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"message\":\"I can identify a small blue mark underneath the handle.\"}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Owner login succeeds',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json();pm.collectionVariables.set('token',d.token);pm.collectionVariables.set('ownerToken',d.token);"
+                ]
+              }
+            }
+          ],
+          "description": "Signs in as the listing owner and captures token and ownerToken."
         },
-        "url": "{{baseUrl}}/api/claims/{{itemId}}"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Claim submitted',()=>pm.response.to.have.status(201));",
-              "pm.collectionVariables.set('claimId',pm.response.json().claim._id);",
-              "pm.test('Claim starts pending',()=>pm.expect(pm.response.json().claim.status).to.eql('pending'));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Duplicate claim rejected",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{claimantToken}}"
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/me",
+            "description": "Checks the authenticated profile response from /api/auth/me."
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"message\":\"This is a second claim attempt for the same item.\"}"
-        },
-        "url": "{{baseUrl}}/api/claims/{{itemId}}"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Duplicate claim returns conflict',()=>pm.response.to.have.status(409));"
-            ]
-          }
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Profile returned',()=>pm.response.to.have.status(200));",
+                  "pm.test('Profile includes email',()=>pm.expect(pm.response.json().user).to.have.property('email'));"
+                ]
+              }
+            }
+          ],
+          "description": "Checks the authenticated profile response from /api/auth/me."
         }
       ]
     },
     {
-      "name": "Claims history",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{claimantToken}}"
-          }
-        ],
-        "url": "{{baseUrl}}/api/claims/mine"
-      },
-      "event": [
+      "name": "2. Listing workflow",
+      "description": "Create, retrieve, update, validate, and test ownership rules for a listing.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Claims history returned',()=>pm.response.to.have.status(200));",
-              "pm.test('New claim appears',()=>pm.expect(pm.response.json().claims.some(x=>x._id===pm.collectionVariables.get('claimId'))).to.eql(true));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Claims received",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{ownerToken}}"
-          }
-        ],
-        "url": "{{baseUrl}}/api/claims/received"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Received claims returned',()=>pm.response.to.have.status(200));",
-              "const x=pm.response.json().claims.find(c=>c._id===pm.collectionVariables.get('claimId'));pm.test('Claim visible to owner',()=>pm.expect(x).to.exist);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Owner rejects claim",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{ownerToken}}"
+          "name": "Create item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"type\":\"found\",\"title\":\"CampusFind test umbrella\",\"description\":\"Black umbrella found near the main library entrance.\",\"category\":\"Other\",\"location\":\"Main Library\",\"date\":\"{{$isoTimestamp}}\"}"
+            },
+            "url": "{{baseUrl}}/api/items",
+            "description": "Creates a found listing with the required type, title, description, category, location, and date fields; captures itemId."
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"status\":\"rejected\"}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Item created',()=>pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('itemId',pm.response.json().item._id);",
+                  "pm.test('Created item includes owner',()=>pm.expect(pm.response.json().item).to.have.property('owner'));"
+                ]
+              }
+            }
+          ],
+          "description": "Creates a found listing with the required type, title, description, category, location, and date fields; captures itemId."
         },
-        "url": "{{baseUrl}}/api/claims/{{claimId}}/review"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Owner can review claim',()=>pm.response.to.have.status(200));",
-              "pm.test('Claim rejected',()=>pm.expect(pm.response.json().claim.status).to.eql('rejected'));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Reviewed claim cannot be reviewed again",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{ownerToken}}"
+          "name": "Get my items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/items/mine",
+            "description": "Returns listings owned by the authenticated owner and checks for itemId."
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"status\":\"approved\"}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('My items returned',()=>pm.response.to.have.status(200));",
+                  "pm.test('Created item appears',()=>pm.expect(pm.response.json().items.some(i=>i._id===pm.collectionVariables.get('itemId'))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Returns listings owned by the authenticated owner and checks for itemId."
         },
-        "url": "{{baseUrl}}/api/claims/{{claimId}}/review"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Repeat review returns conflict',()=>pm.response.to.have.status(409));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Delete item",
-      "request": {
-        "method": "DELETE",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{ownerToken}}"
-          }
-        ],
-        "url": "{{baseUrl}}/api/items/{{itemId}}"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Owner can delete item',()=>pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Invalid login",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"email\":\"unknown@example.com\",\"password\":\"WrongCampusFindPass\"}"
+          "name": "Search and filter listings",
+          "description": "Combines keyword, lost/found type, category, location, and open-status filters; confirms the new listing is still discoverable.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/items?q=umbrella&type=found&category=Other&location=Main%20Library&status=open",
+            "description": "Search the public listing endpoint with all supported filters."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Search and filters return success',()=>pm.response.to.have.status(200));",
+                  "pm.test('Created item matches combined filters',()=>pm.expect(pm.response.json().items.some(i=>i._id===pm.collectionVariables.get('itemId'))).to.eql(true));"
+                ]
+              }
+            }
+          ]
         },
-        "url": "{{baseUrl}}/api/auth/login"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Invalid credentials rejected',()=>pm.response.to.have.status(401));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Missing registration fields",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"email\":\"missing@example.com\"}"
+          "name": "Update item",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"CampusFind test umbrella updated\"}"
+            },
+            "url": "{{baseUrl}}/api/items/{{itemId}}",
+            "description": "Owner changes the title using PATCH /api/items/:id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Owner can update item',()=>pm.response.to.have.status(200));",
+                  "pm.test('Updated title returned',()=>pm.expect(pm.response.json().item.title).to.eql('CampusFind test umbrella updated'));"
+                ]
+              }
+            }
+          ],
+          "description": "Owner changes the title using PATCH /api/items/:id."
         },
-        "url": "{{baseUrl}}/api/auth/register"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Missing required fields rejected',()=>pm.response.to.have.status(400));"
-            ]
-          }
+          "name": "Get single item",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/items/{{itemId}}",
+            "description": "Reads the created listing by itemId and checks the returned ID."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Item details returned',()=>pm.response.to.have.status(200));",
+                  "pm.test('Item ID matches',()=>pm.expect(pm.response.json().item._id).to.eql(pm.collectionVariables.get('itemId')));"
+                ]
+              }
+            }
+          ],
+          "description": "Reads the created listing by itemId and checks the returned ID."
+        },
+        {
+          "name": "Invalid item ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/items/not-a-valid-id",
+            "description": "Sends a malformed listing ID and expects a client error, never a server error."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid ID rejected',()=>pm.expect([400,404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "description": "Sends a malformed listing ID and expects a client error, never a server error."
+        },
+        {
+          "name": "Owner cannot claim own item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"message\":\"I am the owner of this item.\"}"
+            },
+            "url": "{{baseUrl}}/api/claims/{{itemId}}",
+            "description": "Checks that the backend prevents a listing owner from claiming their own listing."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Self-claim rejected',()=>pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "description": "Checks that the backend prevents a listing owner from claiming their own listing."
         }
       ]
     },
     {
-      "name": "Missing token is unauthorized",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/items/mine"
-      },
-      "event": [
+      "name": "3. Claims workflow",
+      "description": "Use a second student account to submit a claim, inspect history, and review it as the owner.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Protected route requires authentication',()=>pm.response.to.have.status(401));"
-            ]
-          }
+          "name": "Register claimant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"CampusFind Claimant\",\"email\":\"{{claimantEmail}}\",\"password\":\"{{claimantPassword}}\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Creates the second student account used to test the claim workflow."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Claimant registered or exists',()=>pm.expect([201,409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "description": "Creates the second student account used to test the claim workflow."
+        },
+        {
+          "name": "Login claimant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{claimantEmail}}\",\"password\":\"{{claimantPassword}}\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Signs in as the second student and captures claimantToken."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Claimant login succeeds',()=>pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('claimantToken',pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "description": "Signs in as the second student and captures claimantToken."
+        },
+        {
+          "name": "Submit claim",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{claimantToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"message\":\"I can identify a small blue mark underneath the handle.\"}"
+            },
+            "url": "{{baseUrl}}/api/claims/{{itemId}}",
+            "description": "Submits identifying details for the owner listing; captures claimId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Claim submitted',()=>pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('claimId',pm.response.json().claim._id);",
+                  "pm.test('Claim starts pending',()=>pm.expect(pm.response.json().claim.status).to.eql('pending'));"
+                ]
+              }
+            }
+          ],
+          "description": "Submits identifying details for the owner listing; captures claimId."
+        },
+        {
+          "name": "Duplicate claim rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{claimantToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"message\":\"This is a second claim attempt for the same item.\"}"
+            },
+            "url": "{{baseUrl}}/api/claims/{{itemId}}",
+            "description": "Repeats the same user/item claim and expects a conflict response."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Duplicate claim returns conflict',()=>pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "description": "Repeats the same user/item claim and expects a conflict response."
+        },
+        {
+          "name": "Claims history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{claimantToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/claims/mine",
+            "description": "Checks the claimant can see the submitted claim in personal history."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Claims history returned',()=>pm.response.to.have.status(200));",
+                  "pm.test('New claim appears',()=>pm.expect(pm.response.json().claims.some(x=>x._id===pm.collectionVariables.get('claimId'))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Checks the claimant can see the submitted claim in personal history."
+        },
+        {
+          "name": "Claims received",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/claims/received",
+            "description": "Checks the owner can see the submitted claim and claimant information."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Received claims returned',()=>pm.response.to.have.status(200));",
+                  "const x=pm.response.json().claims.find(c=>c._id===pm.collectionVariables.get('claimId'));pm.test('Claim visible to owner',()=>pm.expect(x).to.exist);"
+                ]
+              }
+            }
+          ],
+          "description": "Checks the owner can see the submitted claim and claimant information."
+        },
+        {
+          "name": "Owner rejects claim",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"rejected\"}"
+            },
+            "url": "{{baseUrl}}/api/claims/{{claimId}}/review",
+            "description": "Uses the owner token to reject the pending claim."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Owner can review claim',()=>pm.response.to.have.status(200));",
+                  "pm.test('Claim rejected',()=>pm.expect(pm.response.json().claim.status).to.eql('rejected'));"
+                ]
+              }
+            }
+          ],
+          "description": "Uses the owner token to reject the pending claim."
+        },
+        {
+          "name": "Reviewed claim cannot be reviewed again",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"approved\"}"
+            },
+            "url": "{{baseUrl}}/api/claims/{{claimId}}/review",
+            "description": "Confirms a completed claim review cannot be changed a second time."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Repeat review returns conflict',()=>pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "description": "Confirms a completed claim review cannot be changed a second time."
         }
       ]
     },
     {
-      "name": "Invalid item filter is rejected",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/items?type=unknown"
-      },
-      "event": [
+      "name": "4. Cleanup",
+      "description": "Removes the test listing and its related claims after the workflow.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Invalid filter rejected',()=>pm.response.to.have.status(400));"
-            ]
-          }
+          "name": "Delete item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/items/{{itemId}}",
+            "description": "Deletes the test listing and associated claim records at the end of the workflow."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Owner can delete item',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "description": "Deletes the test listing and associated claim records at the end of the workflow."
         }
       ]
     },
     {
-      "name": "Student cannot access admin dashboard",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{ownerToken}}"
-          }
-        ],
-        "url": "{{baseUrl}}/api/admin/dashboard"
-      },
-      "event": [
+      "name": "5. Validation and authorization",
+      "description": "Checks invalid credentials, missing fields, missing authentication, invalid filters, and role access.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Admin endpoint rejects student',()=>pm.response.to.have.status(403));"
-            ]
-          }
+          "name": "Invalid login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"unknown@example.com\",\"password\":\"WrongCampusFindPass\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Submits incorrect credentials and expects HTTP 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid credentials rejected',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "description": "Submits incorrect credentials and expects HTTP 401."
+        },
+        {
+          "name": "Missing registration fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"missing@example.com\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Sends an incomplete registration body and expects HTTP 400."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing required fields rejected',()=>pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "description": "Sends an incomplete registration body and expects HTTP 400."
+        },
+        {
+          "name": "Missing token is unauthorized",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/items/mine",
+            "description": "Calls a protected endpoint without a bearer token and expects HTTP 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Protected route requires authentication',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "description": "Calls a protected endpoint without a bearer token and expects HTTP 401."
+        },
+        {
+          "name": "Invalid item filter is rejected",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/items?type=unknown",
+            "description": "Passes an unsupported item type filter and expects HTTP 400."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid filter rejected',()=>pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "description": "Passes an unsupported item type filter and expects HTTP 400."
+        },
+        {
+          "name": "Student cannot access admin dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/dashboard",
+            "description": "Checks that a normal student account is denied admin dashboard access."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin endpoint rejects student',()=>pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "description": "Checks that a normal student account is denied admin dashboard access."
         }
       ]
     }

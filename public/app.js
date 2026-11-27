@@ -40,6 +40,7 @@ function closeModal() { $('#modal').classList.add('hidden'); }
 $('#close').addEventListener('click', closeModal);
 $('#modal').addEventListener('click', event => { if (event.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeNavMenu(); });
 
 function authForm(mode = 'login') {
   const registering = mode === 'register';
@@ -184,7 +185,8 @@ async function showItem(id) {
 }
 
 document.querySelectorAll('[data-page="create"]').forEach(button => { button.onclick = () => itemForm(button.dataset.type || 'lost'); });
-document.querySelectorAll('[data-type-link]').forEach(link => { link.onclick = () => { currentFilter = link.dataset.typeLink; $('#searchType').value = ''; updateFilters(); loadItems(); }; });
+document.querySelectorAll('[data-type-link]').forEach(link => { link.onclick = () => { currentFilter = link.dataset.typeLink; $('#searchType').value = ''; updateFilters(); loadItems(); closeNavMenu(); }; });
+document.querySelectorAll('#mainNav a:not([data-type-link])').forEach(link => link.addEventListener('click', closeNavMenu));
 function updateFilters() { document.querySelectorAll('.filter').forEach(button => button.classList.toggle('active', button.dataset.filter === currentFilter)); }
 $('#searchBtn').onclick = () => { currentFilter = ''; updateFilters(); loadItems(); $('#browse').scrollIntoView({ behavior: 'smooth' }); };
 $('#search').addEventListener('keydown', event => { if (event.key === 'Enter') $('#searchBtn').click(); });
@@ -192,9 +194,16 @@ document.querySelectorAll('.filter').forEach(button => { button.onclick = () => 
 $('#searchType').onchange = loadItems;
 $('#categoryFilter').onchange = loadItems;
 $('#refresh').onclick = loadItems;
+function closeNavMenu() {
+  $('.nav').classList.remove('menu-open');
+  $('#menu').setAttribute('aria-expanded', 'false');
+  $('#menu').setAttribute('aria-label', 'Open navigation menu');
+}
 $('#menu').onclick = () => {
-  const nav = $('nav'); const expanded = $('#menu').getAttribute('aria-expanded') === 'true';
-  nav.style.display = expanded ? '' : 'flex'; $('#menu').setAttribute('aria-expanded', String(!expanded));
+  const opened = $('.nav').classList.toggle('menu-open');
+  $('#menu').setAttribute('aria-expanded', String(opened));
+  $('#menu').setAttribute('aria-label', opened ? 'Close navigation menu' : 'Open navigation menu');
 };
+window.addEventListener('resize', () => { if (window.innerWidth > 860) closeNavMenu(); });
 updateNav();
 loadItems();

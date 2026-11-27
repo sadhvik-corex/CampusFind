@@ -77,4 +77,4 @@ Authenticated; item owner or admin only. Body: `{ "status": "approved" }` or `{ 
 
 ## Postman
 
-Import `postman/CampusFind.postman_collection.json`. The ordered collection covers health, registration/login, profile, item create/list/update/detail/delete, self-claim and duplicate-claim rejection, claim history/review, validation, unauthenticated access, and admin authorization. It generates two student emails and captures their tokens plus item/claim IDs.
+Import the **CampusFind API Testing** collection from `postman/CampusFind.postman_collection.json`. Its five ordered folders cover health, registration/login, profile, item create/list/search/update/detail/delete, self-claim and duplicate-claim rejection, claim history/review, validation, unauthenticated access, and admin authorization. It generates two test student emails and captures their tokens plus item/claim IDs.
