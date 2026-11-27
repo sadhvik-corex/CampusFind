@@ -10,7 +10,7 @@ exports.create=async(req,res)=>{
  if(typeof title!=='string'||typeof description!=='string'||typeof location!=='string'||title.trim().length>100||!title.trim()||description.trim().length>1500||!description.trim()||location.trim().length>120||!location.trim()) return res.status(400).json({success:false,message:'Title, description or location is empty or too long.'});
  const parsedDate=new Date(date);
  if(Number.isNaN(parsedDate.getTime())||parsedDate>new Date())return res.status(400).json({success:false,message:'Enter a valid item date that is not in the future.'});
- if(imageUrl && (typeof imageUrl!=='string'||imageUrl.length>1000||!/^https?:\/\//i.test(imageUrl)))return res.status(400).json({success:false,message:'Image URL must be a valid HTTP or HTTPS URL.'});
+ if(imageUrl && (typeof imageUrl!=='string'||imageUrl.length>1000||!/^https:\/\//i.test(imageUrl)))return res.status(400).json({success:false,message:'Image URL must use HTTPS.'});
  const item=await Item.create({type,title:title.trim(),description:description.trim(),category,location:location.trim(),date:parsedDate,imageUrl:imageUrl||'',owner:req.user.id});
  res.status(201).json({success:true,item});
 };
@@ -36,7 +36,7 @@ exports.update=async(req,res)=>{
  if(body.type!==undefined&&!['lost','found'].includes(body.type))return res.status(400).json({success:false,message:'Invalid item type.'});
  for(const field of ['title','description','location'])if(body[field]!==undefined&&(typeof body[field]!=='string'||!body[field].trim()||body[field].trim().length>({title:100,description:1500,location:120}[field])))return res.status(400).json({success:false,message:`Invalid ${field}.`});
  if(body.date!==undefined&&(Number.isNaN(new Date(body.date).getTime())||new Date(body.date)>new Date()))return res.status(400).json({success:false,message:'Enter a valid item date that is not in the future.'});
- if(body.imageUrl!==undefined&&body.imageUrl!==''&&(typeof body.imageUrl!=='string'||body.imageUrl.length>1000||!/^https?:\/\//i.test(body.imageUrl)))return res.status(400).json({success:false,message:'Image URL must be a valid HTTP or HTTPS URL.'});
+ if(body.imageUrl!==undefined&&body.imageUrl!==''&&(typeof body.imageUrl!=='string'||body.imageUrl.length>1000||!/^https:\/\//i.test(body.imageUrl)))return res.status(400).json({success:false,message:'Image URL must use HTTPS.'});
  ['title','description','category','location','date','imageUrl','status','type'].forEach(k=>{if(body[k]!==undefined)item[k]=typeof body[k]==='string'&&['title','description','location'].includes(k)?body[k].trim():body[k];});
  await item.save();res.json({success:true,item});
 };

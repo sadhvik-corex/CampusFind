@@ -1,5 +1,13 @@
 node_modules/
 .env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+secrets/
+secrets.*
+credentials.*
 .DS_Store
 npm-debug.log*
 coverage/

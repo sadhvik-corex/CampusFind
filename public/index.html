@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#07080a">
-  <meta name="description" content="A campus community space to reunite lost belongings with the people who miss them.">
-  <title>REUNITE — Campus Lost &amp; Found</title>
+  <meta name="description" content="CampusFind — Campus Lost &amp; Found Portal. A simple way for campus communities to return lost belongings.">
+  <title>CampusFind — Campus Lost &amp; Found Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
@@ -13,10 +13,10 @@
 <body>
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><div class="grain"></div></div>
   <header class="nav">
-    <a class="brand" href="#"><span class="mark" aria-hidden="true">R</span>REUNITE</a>
+    <a class="brand" href="#"><span class="mark" aria-hidden="true">CF</span>CampusFind</a>
     <nav aria-label="Main navigation"><a href="#browse" data-type-link="lost">Lost Items</a><a href="#browse" data-type-link="found">Found Items</a><a href="#how">How it works</a><a href="#about">About</a></nav>
-    <div class="nav-actions"><button class="text-btn" data-page="login">Login</button><button class="key small" data-page="create">+ Report Item</button></div>
-    <button class="menu" id="menu" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <div class="nav-actions"><button class="text-btn hidden" id="accountBtn" type="button">My activity</button><button class="text-btn" id="loginBtn" data-page="login">Login</button><button class="key small" data-page="create">+ Report Item</button></div>
+    <button class="menu" id="menu" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
   </header>
   <main>
     <section class="hero">
@@ -25,13 +25,13 @@
       <p class="lead">A thoughtful space for your campus community to reunite lost belongings with the people who miss them.</p>
       <div class="hero-actions"><button class="key" data-page="create" data-type="lost">Report Lost Item <b>↗</b></button><button class="key secondary" data-page="create" data-type="found">Report Found Item <b>+</b></button><a class="ghost" href="#browse">Browse listings <span>→</span></a></div>
       <div class="searchbox"><div class="searchtop"><span class="searchicon" aria-hidden="true">⌕</span><input id="search" aria-label="Search listings" placeholder="Search keys, wallet, student ID..." autocomplete="off"><select id="searchType" aria-label="Listing type"><option value="">All listings</option><option value="lost">Lost</option><option value="found">Found</option></select><button id="searchBtn" class="searchgo">Search</button></div><div class="searchbottom"><span>FIND SOMETHING THAT MATTERS</span><span>LIVE CAMPUS LISTINGS</span></div></div>
-      <div class="float-badge"><span class="badge-dot"></span><div><strong>Campus Lost &amp; Found</strong><small>One community. Second chances.</small></div></div>
+      <div class="float-badge"><span class="badge-dot"></span><div><strong>CampusFind</strong><small>Campus Lost &amp; Found Portal</small></div></div>
     </section>
     <section class="section" id="browse"><div class="section-head"><div><div class="eyebrow">THE COMMUNITY BOARD</div><h2>Recently listed</h2></div><button class="outline" id="refresh">Refresh</button></div><div class="filters"><button class="filter active" data-filter="">All</button><button class="filter" data-filter="lost">Lost</button><button class="filter" data-filter="found">Found</button><select id="categoryFilter" aria-label="Filter by category"><option value="">Every category</option><option>Electronics</option><option>ID Cards</option><option>Wallets</option><option>Keys</option><option>Bags</option><option>Books</option><option>Clothing</option><option>Accessories</option><option>Other</option></select></div><div id="items" class="grid" aria-live="polite"><div class="empty">Loading campus listings…</div></div></section>
     <section class="how section" id="how"><div class="eyebrow">A LITTLE GOES A LONG WAY</div><h2>Three steps.<br><em>One happy reunion.</em></h2><div class="steps"><article><span>01</span><h3>Share the details</h3><p>Post what you've lost or found. Add a location, date and a clear description.</p></article><article><span>02</span><h3>Find a match</h3><p>Search campus listings and explore details to identify the item you're looking for.</p></article><article><span>03</span><h3>Make the connection</h3><p>Submit a claim with identifying details. The owner can review it and coordinate return.</p></article></div></section>
     <section class="cta" id="about"><div><div class="eyebrow">GOOD THINGS FIND THEIR WAY</div><h2>Be the reason<br>something gets <em>found.</em></h2></div><button class="key" data-page="create">Post a listing →</button></section>
   </main>
-  <footer><a class="brand" href="#"><span class="mark" aria-hidden="true">R</span>REUNITE</a><span>Made for campus, powered by community.</span><span class="mono">CAMPUS LOST &amp; FOUND</span></footer>
+  <footer><a class="brand" href="#"><span class="mark" aria-hidden="true">CF</span>CampusFind</a><span>Campus Lost &amp; Found Portal</span><span class="mono">CAMPUSFIND</span></footer>
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Account or listing form"><div class="dialog"><button class="close" id="close" aria-label="Close dialog">&times;</button><div id="modalContent"></div></div></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app.js" defer></script>

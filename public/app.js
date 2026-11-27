@@ -1,7 +1,9 @@
 'use strict';
 
 const API = '/api';
-let token = localStorage.getItem('reunite_token') || '';
+const TOKEN_KEY = 'campusfind_token';
+let token = localStorage.getItem(TOKEN_KEY) || localStorage.getItem('reunite_token') || '';
+if (token) localStorage.setItem(TOKEN_KEY, token);
 let currentFilter = '';
 const $ = selector => document.querySelector(selector);
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -20,7 +22,12 @@ async function api(path, options = {}) {
   const response = await fetch(`${API}${path}`, { ...options, headers });
   let data = {};
   try { data = await response.json(); } catch { /* non-JSON error response */ }
-  if (!response.ok) throw new Error(data.message || 'Something went wrong.');
+  if (!response.ok) {
+    if (response.status === 401 && token && !path.endsWith('/auth/login')) {
+      token = ''; localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('reunite_token'); updateNav();
+    }
+    throw new Error(data.message || 'Something went wrong.');
+  }
   return data;
 }
 
@@ -36,7 +43,7 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') clos
 
 function authForm(mode = 'login') {
   const registering = mode === 'register';
-  modal(`<h2>${registering ? 'Join Campus Lost &amp; Found' : 'Welcome back'}</h2><p class="sub">${registering ? 'Create your campus account to post and claim items.' : 'Log in to manage listings and claims.'}</p><form id="authForm">${registering ? '<label class="field">Full name<input name="name" required maxlength="80" autocomplete="name"></label>' : ''}<label class="field">Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label class="field">Password<input name="password" type="password" minlength="8" required autocomplete="${registering ? 'new-password' : 'current-password'}"></label><button class="key" type="submit">${registering ? 'Create account' : 'Login'} →</button></form><div class="switch">${registering ? 'Already have an account?' : 'New to Campus Lost &amp; Found?'} <button id="switchAuth" type="button">${registering ? 'Login' : 'Register'}</button></div>`);
+  modal(`<span class="eyebrow">CAMPUSFIND · CAMPUS LOST &amp; FOUND PORTAL</span><h2>${registering ? 'Create your CampusFind account' : 'Welcome back to CampusFind'}</h2><p class="sub">${registering ? 'Join your campus community to post and claim items.' : 'Log in to manage listings and claims.'}</p><form id="authForm">${registering ? '<label class="field">Full name<input name="name" required maxlength="80" autocomplete="name"></label>' : ''}<label class="field">Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label class="field">Password<input name="password" type="password" minlength="8" required autocomplete="${registering ? 'new-password' : 'current-password'}"></label><button class="key" type="submit">${registering ? 'Create account' : 'Login'} →</button></form><div class="switch">${registering ? 'Already have an account?' : 'New to CampusFind?'} <button id="switchAuth" type="button">${registering ? 'Login' : 'Register'}</button></div>`);
   $('#switchAuth').onclick = () => authForm(registering ? 'login' : 'register');
   $('#authForm').onsubmit = async event => {
     event.preventDefault();
@@ -44,18 +51,82 @@ function authForm(mode = 'login') {
     try {
       const data = await api(`/auth/${registering ? 'register' : 'login'}`, { method: 'POST', body: JSON.stringify(body) });
       token = data.token;
-      localStorage.setItem('reunite_token', token);
+      localStorage.setItem(TOKEN_KEY, token);
       updateNav(); closeModal(); toast('You are signed in.'); loadItems();
     } catch (error) { toast(error.message); }
   };
 }
 
 function updateNav() {
-  const button = $('.text-btn');
-  button.textContent = token ? 'Logout' : 'Login';
-  button.onclick = () => {
+  const loginButton = $('#loginBtn');
+  const accountButton = $('#accountBtn');
+  document.body.classList.toggle('authenticated', Boolean(token));
+  loginButton.textContent = token ? 'Logout' : 'Login';
+  accountButton.classList.toggle('hidden', !token);
+  loginButton.onclick = () => {
     if (!token) return authForm();
-    token = ''; localStorage.removeItem('reunite_token'); updateNav(); toast('You are logged out.');
+    signOut();
+  };
+  accountButton.onclick = showAccount;
+}
+
+function signOut() {
+  token = ''; localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('reunite_token'); updateNav(); closeModal(); toast('You are logged out.');
+}
+
+function shortDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleDateString();
+}
+
+async function showAccount() {
+  modal('<div class="account-panel"><span class="eyebrow">CAMPUSFIND ACCOUNT</span><h2>My activity</h2><p class="sub">Loading your listings and claims…</p></div>');
+  try {
+    const { user } = await api('/auth/me');
+    const [itemData, claimData, receivedData] = await Promise.all([
+      api('/items/mine'), api('/claims/mine'), api('/claims/received'),
+    ]);
+    let adminMarkup = '';
+    if (user.role === 'admin') {
+      const [dashboard, users] = await Promise.all([api('/admin/dashboard'), api('/admin/users')]);
+      const stats = dashboard.stats;
+      adminMarkup = `<section class="account-section"><h3>Admin overview</h3><p class="account-stats">${escapeHtml(stats.users)} users · ${escapeHtml(stats.items)} items · ${escapeHtml(stats.openItems)} open · ${escapeHtml(stats.pendingClaims)} pending claims</p><details><summary>Recent users (${users.users.length})</summary><ul>${users.users.map(entry => `<li>${escapeHtml(entry.name)} · ${escapeHtml(entry.email)} · ${escapeHtml(entry.role)}</li>`).join('')}</ul></details></section>`;
+    }
+    const myItems = itemData.items.length ? itemData.items.map(item => `<article class="account-row"><div><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.type)} · ${escapeHtml(item.status)} · ${escapeHtml(item.location)}</small></div><div class="row-actions"><button class="outline" type="button" data-edit-item="${escapeHtml(item._id)}">Edit</button><button class="outline danger" type="button" data-delete-item="${escapeHtml(item._id)}">Delete</button></div></article>`).join('') : '<p class="account-empty">You have not posted any items yet.</p>';
+    const claims = claimData.claims.length ? claimData.claims.map(claim => `<article class="account-row"><div><strong>${escapeHtml(claim.item?.title || 'Listing no longer available')}</strong><small>Submitted ${shortDate(claim.createdAt)} · ${escapeHtml(claim.status)}</small><p>${escapeHtml(claim.message)}</p></div></article>`).join('') : '<p class="account-empty">You have not submitted any claims yet.</p>';
+    const received = receivedData.claims.length ? receivedData.claims.map(claim => `<article class="account-row"><div><strong>${escapeHtml(claim.item?.title || 'Listing')} · ${escapeHtml(claim.claimant?.name || 'Campus member')}</strong><small>${escapeHtml(claim.claimant?.email || '')} · ${escapeHtml(claim.status)} · ${shortDate(claim.createdAt)}</small><p>${escapeHtml(claim.message)}</p></div>${claim.status === 'pending' ? `<div class="row-actions"><button class="outline" type="button" data-review="${escapeHtml(claim._id)}" data-status="approved">Approve</button><button class="outline danger" type="button" data-review="${escapeHtml(claim._id)}" data-status="rejected">Reject</button></div>` : ''}</article>`).join('') : '<p class="account-empty">No claims have been received on your listings.</p>';
+    modal(`<div class="account-panel"><div class="account-heading"><div><span class="eyebrow">CAMPUSFIND ACCOUNT</span><h2>My activity</h2></div><button class="outline" id="accountLogout" type="button">Log out</button></div><p class="sub">Signed in as ${escapeHtml(user.name)} · ${escapeHtml(user.role)}</p><section class="account-section"><h3>My items (${itemData.items.length})</h3>${myItems}</section><section class="account-section"><h3>My claims (${claimData.claims.length})</h3>${claims}</section><section class="account-section"><h3>Claims to review (${receivedData.claims.length})</h3>${received}</section>${adminMarkup}</div>`);
+    $('#accountLogout').onclick = signOut;
+    document.querySelectorAll('[data-edit-item]').forEach(button => button.onclick = () => editItemForm(itemData.items.find(item => item._id === button.dataset.editItem)));
+    document.querySelectorAll('[data-delete-item]').forEach(button => button.onclick = async () => {
+      if (!confirm('Delete this listing and its claim history?')) return;
+      try { await api(`/items/${encodeURIComponent(button.dataset.deleteItem)}`, { method: 'DELETE' }); toast('Listing deleted.'); loadItems(); showAccount(); }
+      catch (error) { toast(error.message); }
+    });
+    document.querySelectorAll('[data-review]').forEach(button => button.onclick = async () => {
+      try { await api(`/claims/${encodeURIComponent(button.dataset.review)}/review`, { method: 'PATCH', body: JSON.stringify({ status: button.dataset.status }) }); toast(`Claim ${button.dataset.status}.`); showAccount(); }
+      catch (error) { toast(error.message); }
+    });
+  } catch (error) {
+    if (error.message.includes('session') || error.message.includes('Account not found')) {
+      token = ''; localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('reunite_token'); updateNav();
+    }
+    modal(`<div class="account-panel"><h2>Could not load account</h2><p class="sub">${escapeHtml(error.message)}</p><button class="outline" type="button" id="accountLogin">Log in again</button></div>`);
+    $('#accountLogin').onclick = () => authForm();
+  }
+}
+
+function editItemForm(item) {
+  if (!item) return toast('Listing not found. Refresh and try again.');
+  const categories = ['Electronics', 'ID Cards', 'Wallets', 'Keys', 'Bags', 'Books', 'Clothing', 'Accessories', 'Other'];
+  const dateValue = new Date(item.date).toISOString().slice(0, 10);
+  modal(`<h2>Edit listing</h2><p class="sub">Update the details for your CampusFind listing.</p><form id="editItemForm"><label class="field">Title<input name="title" required maxlength="100" value="${escapeHtml(item.title)}"></label><label class="field">Category<select name="category">${categories.map(category => `<option ${category === item.category ? 'selected' : ''}>${category}</option>`).join('')}</select></label><label class="field">Description<textarea name="description" required maxlength="1500">${escapeHtml(item.description)}</textarea></label><label class="field">Location<input name="location" required maxlength="120" value="${escapeHtml(item.location)}"></label><label class="field">Date<input name="date" type="date" required max="${new Date().toISOString().slice(0, 10)}" value="${dateValue}"></label><label class="field">Image URL<input name="imageUrl" type="url" maxlength="1000" value="${escapeHtml(item.imageUrl || '')}"></label><button class="key" type="submit">Save changes</button></form>`);
+  $('#editItemForm [name="imageUrl"]').pattern = 'https://.*';
+  $('#editItemForm [name="imageUrl"]').title = 'Use a secure HTTPS image URL';
+  $('#editItemForm').onsubmit = async event => {
+    event.preventDefault();
+    try { await api(`/items/${encodeURIComponent(item._id)}`, { method: 'PATCH', body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))) }); toast('Listing updated.'); loadItems(); showAccount(); }
+    catch (error) { toast(error.message); }
   };
 }
 
@@ -64,6 +135,8 @@ function itemForm(type = 'lost') {
   const today = new Date().toISOString().slice(0, 10);
   const categories = ['Electronics', 'ID Cards', 'Wallets', 'Keys', 'Bags', 'Books', 'Clothing', 'Accessories', 'Other'];
   modal(`<h2>Report an item</h2><p class="sub">Give the community enough detail to help it find its way.</p><form id="itemForm"><label class="field">Listing type<select name="type"><option value="lost" ${type === 'lost' ? 'selected' : ''}>I lost something</option><option value="found" ${type === 'found' ? 'selected' : ''}>I found something</option></select></label><label class="field">Item title<input name="title" required maxlength="100" placeholder="e.g. Black wireless headphones"></label><label class="field">Category<select name="category" required>${categories.map(category => `<option>${category}</option>`).join('')}</select></label><label class="field">Description<textarea name="description" required maxlength="1500" placeholder="Distinctive details, colour, brand…"></textarea></label><label class="field">Campus location<input name="location" required maxlength="120" placeholder="e.g. Library, Block C"></label><label class="field">Date<input name="date" type="date" required max="${today}" value="${today}"></label><label class="field">Image URL (optional)<input name="imageUrl" type="url" maxlength="1000" placeholder="https://…"></label><button class="key" type="submit">Publish listing →</button></form>`);
+  $('#itemForm [name="imageUrl"]').pattern = 'https://.*';
+  $('#itemForm [name="imageUrl"]').title = 'Use a secure HTTPS image URL';
   $('#itemForm').onsubmit = async event => {
     event.preventDefault();
     try {
@@ -110,7 +183,6 @@ async function showItem(id) {
   } catch (error) { toast(error.message); }
 }
 
-document.querySelectorAll('[data-page="login"]').forEach(button => { button.onclick = () => authForm(); });
 document.querySelectorAll('[data-page="create"]').forEach(button => { button.onclick = () => itemForm(button.dataset.type || 'lost'); });
 document.querySelectorAll('[data-type-link]').forEach(link => { link.onclick = () => { currentFilter = link.dataset.typeLink; $('#searchType').value = ''; updateFilters(); loadItems(); }; });
 function updateFilters() { document.querySelectorAll('.filter').forEach(button => button.classList.toggle('active', button.dataset.filter === currentFilter)); }

@@ -1,125 +1,126 @@
-# REUNITE — Campus Lost & Found
+# CampusFind
 
-REUNITE is a campus community application for reporting lost and found belongings, searching listings, and submitting claims to item owners.
+**Campus Lost & Found Portal**
+
+CampusFind helps campus communities report lost and found belongings, search listings, and return items through owner-reviewed claims.
 
 ## Features
 
-- Responsive listing board with search, type and category filters
-- Student registration and login using bcrypt password hashing and JWT sessions
-- Create, edit, view and delete item listings
-- Submit claims, view claim history, and approve or reject claims as the listing owner
-- Admin dashboard statistics and user directory
-- Request validation, authorization, rate limiting, security headers and consistent JSON errors
-- Optional image URLs for listings; direct image uploads are not enabled
-- Importable Postman collection with 15 API requests and automatic token/item ID variables
+- Responsive listing board with keyword, lost/found, and category filters
+- Student registration and login with bcrypt password hashing and JWT authentication
+- Create, edit, view, and delete item listings
+- Submit claims, view personal claim history, and review claims on your listings
+- Admin overview with platform statistics and user directory
+- Request validation, ownership authorization, rate limits, security headers, and JSON errors
+- Optional externally hosted image URLs; direct file upload is not enabled
+- Postman API integration collection with automated assertions
 
-## Technology
+## Technology stack
 
-HTML, CSS and vanilla JavaScript; Node.js 18+, Express 4, MongoDB with Mongoose, bcryptjs, JSON Web Tokens, Helmet, CORS and express-rate-limit.
+HTML, CSS, and vanilla JavaScript; Node.js 18+, Express 4, MongoDB/Mongoose, bcryptjs, JSON Web Tokens, Helmet, CORS, and express-rate-limit.
 
-## Local setup
+## Installation
 
 Prerequisites: Node.js 18 or newer, npm, and a reachable MongoDB database (local or MongoDB Atlas).
 
 1. Open this project directory in VS Code.
-2. Install dependencies with `npm install`.
-3. Copy `.env.example` to `.env` and set `MONGODB_URI` to your database connection string.
-4. Replace `JWT_SECRET` with a private random value of at least 32 characters. Keep `.env` out of Git.
-5. Start the app with `npm start` (or `npm run dev` if nodemon is installed).
-6. Open `http://localhost:5000`; health check: `http://localhost:5000/api/health`.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env` and set `MONGODB_URI` to the database connection string.
+4. Replace `JWT_SECRET` with a private random value of at least 32 characters. Keep `.env` private and untracked.
+5. Run `npm start` (or `npm run dev` during development).
+6. Open `http://localhost:5000`; health endpoint: `http://localhost:5000/api/health`.
 
-The server exits with a clear message when required configuration is missing or MongoDB cannot connect. The example MongoDB URI is only a placeholder.
+The example database URI is a placeholder. The server does not listen until it connects to MongoDB.
 
 ## Environment variables
 
-| Variable | Required | Description |
+| Variable | Required | Purpose |
 |---|---|---|
 | `MONGODB_URI` | Yes | MongoDB connection URI |
-| `JWT_SECRET` | Yes | Private signing secret, minimum 32 characters |
-| `JWT_EXPIRES_IN` | No | JWT lifetime; defaults to `7d` |
-| `PORT` | No | HTTP port; defaults to `5000` |
-| `NODE_ENV` | No | Set to `production` in deployment |
+| `JWT_SECRET` | Yes | JWT signing secret, at least 32 characters |
+| `JWT_EXPIRES_IN` | No | Token lifetime, defaults to `7d` |
+| `PORT` | No | HTTP port, defaults to `5000` |
+| `NODE_ENV` | No | Set to `production` on Render |
 
-## API
+## Architecture
 
-Protected requests use `Authorization: Bearer <token>`. Full request and response notes are in [docs/API.md](docs/API.md).
+```text
+Browser (HTML/CSS/JavaScript)
+        │ same-origin JSON requests (/api)
+        ▼
+Express server ── JWT authentication / ownership / admin checks
+        │ Mongoose
+        ▼
+MongoDB (users, items, claims)
+```
+
+`server.js` configures middleware, serves `public/`, mounts API routes, and connects to MongoDB. Routes delegate to controllers; Mongoose models define User, Item, and Claim data. JWT middleware protects user actions, while role/ownership checks restrict administrative and listing operations.
+
+## API overview
+
+Protected requests require `Authorization: Bearer <token>`. See [docs/API.md](docs/API.md) for request bodies and responses.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/health` | Health check |
-| POST | `/api/auth/register` | Register a student account |
-| POST | `/api/auth/login` | Sign in and receive a JWT |
-| GET | `/api/auth/me` | Get the authenticated user |
-| GET/POST | `/api/items` | Search listings / create a listing |
-| GET | `/api/items/mine` | List the authenticated user's items |
-| GET/PATCH/DELETE | `/api/items/:id` | Read or manage an item |
+| POST | `/api/auth/register` | Register a student |
+| POST | `/api/auth/login` | Authenticate and receive a JWT |
+| GET | `/api/auth/me` | Current user |
+| GET/POST | `/api/items` | Search listings / create listing |
+| GET | `/api/items/mine` | Current user's listings |
+| GET/PATCH/DELETE | `/api/items/:id` | Get or manage a listing |
 | POST | `/api/claims/:itemId` | Submit a claim |
-| GET | `/api/claims/mine` | List submitted claims |
-| GET | `/api/claims/received` | List claims on the user's items |
+| GET | `/api/claims/mine` | Submitted claims |
+| GET | `/api/claims/received` | Claims on owned listings |
 | PATCH | `/api/claims/:id/review` | Approve or reject a claim |
-| GET | `/api/admin/dashboard` | Admin-only statistics |
-| GET | `/api/admin/users` | Admin-only user list |
-
-## Project structure
-
-```text
-server.js                  Express app, middleware and MongoDB startup
-src/config/                Database configuration note
-src/controllers/           Auth, item, claim and admin handlers
-src/middleware/            JWT authentication and admin authorization
-src/models/                Mongoose User, Item and Claim schemas
-src/routes/                API route definitions
-public/                    Single-page frontend
-postman/                   Postman API collection
-docs/                      API reference and testing checklist
-render.yaml                Render Blueprint service configuration
-```
-
-## Admin account
-
-Public registration always creates a student. To enable admin routes in a development/evaluation database, promote a trusted account's `role` to `admin` through MongoDB tools. Do not add public role selection or commit admin credentials.
+| GET | `/api/admin/dashboard` | Admin statistics |
+| GET | `/api/admin/users` | Admin user list |
 
 ## Postman
 
-Import [postman/REUNITE.postman_collection.json](postman/REUNITE.postman_collection.json). The collection uses `baseUrl`, `token`, and `itemId` variables. Run in order; use the same demo account between Register and Login. The collection includes authentication, item CRUD reads, validation, claims history and authorization checks. See [docs/TESTING.md](docs/TESTING.md) for the local verification record.
+Import [postman/CampusFind.postman_collection.json](postman/CampusFind.postman_collection.json) and run requests in order. The collection creates two test students, captures their tokens, creates a listing, exercises claims/review, and checks validation and authorization. Set `baseUrl` to the deployed origin to run against a live service. Actual execution evidence is recorded in [docs/TESTING.md](docs/TESTING.md).
 
-## Deployment to Render
+## Admin setup
 
-The included `render.yaml` uses `npm install`, `npm start`, and `/api/health`. Connect the repository to Render and set `MONGODB_URI`, `JWT_SECRET`, and `NODE_ENV=production` in the Render service environment. Use MongoDB Atlas or another reachable managed MongoDB service. Local disk uploads are intentionally not used; listing image URLs must point to externally hosted images. A live deployment URL is not configured in this source tree.
+Public registration always creates a student account. For a controlled development/demo database, promote a trusted account's `role` to `admin` through MongoDB tools. Do not add public role selection or commit credentials.
 
-## Submission material
+## Render deployment
 
-### Short project report
+The Render Blueprint is in `render.yaml`; its service name is `campusfind-lost-and-found`, start command is `npm start`, and health check is `/api/health`. Set `MONGODB_URI`, `JWT_SECRET`, and `NODE_ENV=production` in Render. Use managed MongoDB. Listing images must be hosted externally because local disk upload/storage is not implemented.
 
-REUNITE addresses the difficulty of returning belongings in a campus community. Students can publish lost or found item details, search the shared listing board, and submit identifying information as a claim. Item owners review claims. Express exposes the API, MongoDB stores users/listings/claims, and JWT middleware protects user actions. The frontend is a responsive HTML/CSS/JavaScript single page. Admin routes provide user and platform statistics. The current scope does not include direct file uploads, email notifications, password reset, or real-time messaging.
+Suggested GitHub repository name: **`campusfind-lost-and-found`**. This local repository has not been pushed and has no remote configured. No deployment URL is configured yet.
 
-### Presentation outline
+## Submission report
 
-1. Problem and target users
-2. REUNITE workflow and core screens
+CampusFind addresses the difficulty of returning belongings in a campus community. Students post lost/found details and search one shared board. A student can submit identifying information as a claim; the listing owner reviews it. The browser communicates with an Express JSON API, MongoDB stores users/listings/claims, and JWT middleware protects account operations. Admin endpoints provide platform statistics and a user directory. Direct photo uploads, email notifications, password recovery, and real-time messaging are outside the current scope.
+
+## Presentation outline
+
+1. Campus lost-property problem and target users
+2. CampusFind workflow and interface
 3. Architecture: browser → Express API → MongoDB
-4. Data model and authentication/authorization
-5. Live demo: register, post, search, claim and review
-6. API verification and security measures
+4. Data model, JWT authentication, and authorization
+5. Demo: register, post, search, claim, and review
+6. API tests and security controls
 7. Limitations and future work
 
-### Demo flow
+## Demo sequence
 
-1. Register or log in as the item owner.
-2. Post a found item and show it in the public listing board.
-3. Register/log in as another student, open the item, and submit a claim.
-4. Return to the owner account and review the claim through the API/Postman.
-5. Show rejected unauthenticated/admin requests and the responsive layout.
+1. Register/sign in as an item owner and post a found item.
+2. Search and open the listing.
+3. Use a second student account to submit a claim.
+4. Return to the owner account and approve or reject it in My activity.
+5. Show the admin overview using a pre-promoted demo account.
 
-### Viva questions to prepare
+## Viva questions
 
-- Why are passwords hashed with bcrypt instead of stored directly?
-- How does JWT authentication work in this application?
-- How do ownership checks prevent users from editing another user's listing?
-- Why are claims stored separately from items?
-- How does the compound unique index prevent duplicate claims?
-- What would be needed to support uploads, notifications, and password recovery?
+- Why are passwords hashed with bcrypt?
+- How does JWT authentication work in CampusFind?
+- How do ownership checks prevent cross-user listing edits?
+- Why are claims modeled separately from items?
+- How does the unique item/claimant index prevent duplicate claims?
+- What changes would be needed for uploads, notifications, and password reset?
 
-## Current verification/deployment status
+## Verification and release status
 
-The source project does not include a configured `.env`, MongoDB credentials, Git remote, or deployment URL. No database-backed flows or live deployment should be reported as passed until they are run against the configured service. See [docs/TESTING.md](docs/TESTING.md) for checks actually executed in this workspace.
+The source workspace has no configured `.env`, database URI, Git remote, Render service, or live URL. Syntax and static configuration checks do not prove database-backed flows. See [docs/TESTING.md](docs/TESTING.md) for actual results and blocked checks.

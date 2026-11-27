@@ -43,29 +43,29 @@
     max-width: 270px;
 }
 
-/* Classic campus branding */
+/* CampusFind wordmark */
 .brand {
     display: inline-flex;
     align-items: center;
     gap: 9px;
     font-size: 13px;
     font-weight: 800;
-    letter-spacing: .09em;
-    text-transform: uppercase;
+    letter-spacing: .02em;
+    text-transform: none;
     white-space: nowrap;
 }
 
 .mark {
     display: inline-grid;
     place-items: center;
-    width: 29px;
+    width: 32px;
     height: 29px;
     border: 1px solid #ff6b4a55;
     border-radius: 8px;
     background: #ff6b4a12;
     color: var(--coral);
     font-family: Inter, sans-serif;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 800;
     letter-spacing: 0;
 }
@@ -239,7 +239,7 @@ footer .brand {
     }
 
     .brand {
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .hero h1 {
@@ -257,12 +257,12 @@ footer .brand {
 
 @media (max-width: 520px) {
     .brand {
-        font-size: 10px;
-        letter-spacing: .06em;
+        font-size: 11px;
+        letter-spacing: .02em;
     }
 
     .mark {
-        width: 25px;
+        width: 32px;
         height: 25px;
     }
 
@@ -276,6 +276,103 @@ footer .brand {
 
     .section {
         width: calc(100% - 28px);
+    }
+}
+
+.account-panel h2 {
+    margin-top: 8px;
+}
+
+.account-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.account-heading h2 {
+    margin-bottom: 0;
+}
+
+.account-section {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #ffffff18;
+}
+
+.account-section h3 {
+    margin: 0 0 12px;
+    color: #f0d5ce;
+    font-size: 14px;
+}
+
+.account-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid #ffffff10;
+}
+
+.account-row strong,
+.account-row small {
+    display: block;
+}
+
+.account-row strong {
+    color: #f2f2f2;
+    font-size: 12px;
+}
+
+.account-row small,
+.account-row p,
+.account-empty,
+.account-stats {
+    margin: 6px 0 0;
+    color: #999;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.row-actions .outline {
+    white-space: nowrap;
+    font-size: 10px;
+    padding: 7px 10px;
+}
+
+.outline.danger {
+    color: #ff9b89;
+    border-color: #ff6b4a44;
+}
+
+.account-section details {
+    color: #aaa;
+    font-size: 11px;
+}
+
+.account-section details ul {
+    padding-left: 18px;
+    line-height: 1.8;
+}
+
+@media (max-width: 520px) {
+    .nav-actions .text-btn {
+        display: block;
+    }
+
+    body.authenticated .nav-actions #loginBtn {
+        display: none;
+    }
+
+    .account-row {
+        flex-direction: column;
     }
 }
 

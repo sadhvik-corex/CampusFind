@@ -1,4 +1,4 @@
-# REUNITE API reference
+# CampusFind API reference — Campus Lost & Found Portal
 
 Local base URL: `http://localhost:5000`. All endpoints are under `/api`. JSON responses use a `success` boolean; errors include a human-readable `message`.
 
@@ -30,7 +30,7 @@ Optional query parameters: `q` (up to 100 characters), `type=lost|found`, `categ
 
 ### `POST /items`
 
-Authenticated. Required body fields: `type`, `title`, `description`, `category`, `location`, and `date`. Optional: `imageUrl` (HTTP/HTTPS URL). Supported categories are Electronics, ID Cards, Wallets, Keys, Bags, Books, Clothing, Accessories and Other. Dates cannot be in the future. Returns `201` with the new item.
+Authenticated. Required body fields: `type`, `title`, `description`, `category`, `location`, and `date`. Optional: `imageUrl` (HTTPS URL). Supported categories are Electronics, ID Cards, Wallets, Keys, Bags, Books, Clothing, Accessories and Other. Dates cannot be in the future. Returns `201` with the new item.
 
 ### `GET /items/mine`
 
@@ -77,4 +77,4 @@ Authenticated; item owner or admin only. Body: `{ "status": "approved" }` or `{ 
 
 ## Postman
 
-Import `postman/REUNITE.postman_collection.json`. It contains 15 requests covering health, registration/login, profile, item creation/listing/detail/invalid ID, claims history, validation, unauthenticated access and student access to admin routes. Collection variables hold `baseUrl`, `token`, and `itemId`.
+Import `postman/CampusFind.postman_collection.json`. The ordered collection covers health, registration/login, profile, item create/list/update/detail/delete, self-claim and duplicate-claim rejection, claim history/review, validation, unauthenticated access, and admin authorization. It generates two student emails and captures their tokens plus item/claim IDs.
