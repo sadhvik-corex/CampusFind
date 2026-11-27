@@ -1,0 +1,1 @@
+const r=require('express').Router();const c=require('../controllers/claimController');const auth=require('../middleware/auth');const a=require('../utils/asyncHandler');r.use(auth);r.post('/:itemId',a(c.create));r.get('/mine',a(c.mine));r.get('/received',a(c.all));r.patch('/:id/review',a(c.review));module.exports=r;
