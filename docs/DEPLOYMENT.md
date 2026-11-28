@@ -15,6 +15,8 @@ Deployment was verified live on 2026-11-28. The service returned HTTP 200 with t
 The repository's `render.yaml` is the service configuration:
 
 - Node runtime
+- Free compute plan
+- Automatic deploys on commits to `main`
 - Build command: `npm ci`
 - Start command: `npm start`
 - Health path: `/api/health`

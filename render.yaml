@@ -2,6 +2,8 @@ services:
   - type: web
     name: campusfind-lost-and-found
     runtime: node
+    plan: free
+    autoDeployTrigger: commit
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
