@@ -28,7 +28,7 @@ test('frontend calls existing authenticated backend routes', () => {
   const app = read('public/app.js');
   const html = read('public/index.html');
   const routes = read('src/routes/itemRoutes.js') + read('src/routes/claimRoutes.js') + read('src/routes/adminRoutes.js') + read('src/routes/authRoutes.js');
-  for (const id of ['modal', 'close', 'loginBtn', 'accountBtn', 'menu', 'searchBtn', 'search', 'browse', 'searchType', 'categoryFilter', 'refresh', 'items', 'toast']) {
+  for (const id of ['modal', 'close', 'loginBtn', 'accountBtn', 'menu', 'searchBtn', 'search', 'browse', 'searchType', 'categoryFilter', 'locationFilter', 'refresh', 'items', 'toast']) {
     assert.match(html, new RegExp(`id="${id}"`), `page includes #${id}`);
   }
   for (const endpoint of ['/auth/me', '/items/mine', '/claims/mine', '/claims/received', '/admin/dashboard', '/admin/users']) {
@@ -38,6 +38,7 @@ test('frontend calls existing authenticated backend routes', () => {
     assert.ok(routes.includes(methodPath), `backend should expose ${methodPath}`);
   }
   assert.match(app, /headers\.Authorization\s*=\s*`Bearer \$\{token\}`/);
+  assert.match(app, /params\.set\('location',\s*\$\('#locationFilter'\)\.value\.trim\(\)\)/);
   assert.match(app, /localStorage\.setItem\(TOKEN_KEY, token\)/);
   assert.match(app, /JSON\.stringify\(\{ status: button\.dataset\.status \}\)/);
   assert.match(html, /id="mainNav" aria-label="Main navigation"/);

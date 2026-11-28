@@ -6,7 +6,8 @@ CampusFind helps campus communities report lost and found belongings, search lis
 
 ## Features
 
-- Responsive listing board with keyword, lost/found, and category filters
+- Responsive listing board with keyword, lost/found, category, and campus-location filters
+- Combined API search across title, description, type, category, campus location, and status; results are ordered newest first
 - Student registration and login with bcrypt password hashing and JWT authentication
 - Create, edit, view, and delete item listings
 - Submit claims, view personal claim history, and review claims on your listings
@@ -34,7 +35,7 @@ The example database URI is a placeholder. The server does not listen until it c
 
 ### MongoDB Atlas setup
 
-Create an Atlas project and cluster, create a database user, allow the deployment/local network address in Network Access, and place the application connection URI in `.env` as `MONGODB_URI`. Never commit or share the URI or database password. Atlas setup and a successful connection have not yet been verified for this workspace.
+The live app uses a dedicated `CampusFind` Atlas project and free M0 cluster in Mumbai. The `campusfind_app` database user is limited to `readWrite` on the `campusfind` database. Local startup and the deployed app both connected successfully. See [the deployment guide](docs/DEPLOYMENT.md) for safe network and environment setup details. Never commit or share the URI or database password.
 
 ## Environment variables
 
@@ -82,7 +83,7 @@ Protected requests require `Authorization: Bearer <token>`. See [docs/API.md](do
 
 ## Postman
 
-Import the **CampusFind API Testing** collection from [postman/CampusFind.postman_collection.json](postman/CampusFind.postman_collection.json). It has five beginner-friendly folders and 26 requests, including combined search/filter verification. The collection creates two test students, captures their tokens, creates a listing, exercises claims/review, and checks validation and authorization. Follow [docs/MANUAL_TESTING.md](docs/MANUAL_TESTING.md) to run requests manually. Set `baseUrl` to the site origin to test a deployment. The collection has not been executed by the project workspace.
+Import the **CampusFind API Testing** collection from [postman/CampusFind.postman_collection.json](postman/CampusFind.postman_collection.json). It has five beginner-friendly folders and 26 requests, including combined search/filter verification. The collection creates two fictional test students, captures their tokens locally, creates a listing, exercises claims/review, and checks validation and authorization. Follow [docs/MANUAL_TESTING.md](docs/MANUAL_TESTING.md) to run requests manually. Set `baseUrl` to the site origin to test a deployment. The collection is present but no Postman requests have been executed yet; the installed desktop app did not expose a stable UI window during this verification.
 
 ## Screenshots and evidence
 
@@ -94,9 +95,9 @@ Public registration always creates a student account. For a controlled developme
 
 ## Render deployment
 
-The Render Blueprint is in `render.yaml`; its service name is `campusfind-lost-and-found`, start command is `npm start`, and health check is `/api/health`. Set `MONGODB_URI`, `JWT_SECRET`, and `NODE_ENV=production` in Render. Use managed MongoDB. Listing images must be hosted externally because local disk upload/storage is not implemented.
+The Render Blueprint is in `render.yaml`; the service `campusfind-lost-and-found` runs on the Free plan in Singapore, deploys commits to `main` automatically, uses `npm ci` and `npm start`, and checks `/api/health`. The live URL is https://campusfind-lost-and-found-1vyh.onrender.com. Set `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, and `NODE_ENV=production` in Render's environment settings. Use managed MongoDB. Listing images must be hosted externally because local disk upload/storage is not implemented.
 
-Suggested GitHub repository name: **`campusfind-lost-and-found`**. This local repository has not been pushed and has no remote configured. No deployment URL is configured yet.
+The private GitHub repository is [sadhvik-corex/CampusFind](https://github.com/sadhvik-corex/CampusFind). Git history is preserved on `main`; the deployment workflow is documented in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Submission report
 
@@ -135,4 +136,4 @@ Contributor names are not listed because no names were supplied for publication.
 
 ## Verification and release status
 
-The source workspace has no configured `.env`, database URI, Git remote, Render service, or live URL. Syntax and static configuration checks do not prove database-backed flows. See [docs/TESTING.md](docs/TESTING.md) for actual results and blocked checks.
+The local `.env` is ignored by Git. The private repository, dedicated free Atlas project/cluster, and free Render service are configured. The live website and `/api/health` endpoint return success, and server startup waits for Atlas connection. Four source-level contract tests pass, but user/API workflows have not yet been manually exercised through Postman. See [docs/TESTING.md](docs/TESTING.md) and [the assignment audit](docs/ASSIGNMENT_AUDIT.md) for exact verification status.

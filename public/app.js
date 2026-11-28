@@ -158,6 +158,7 @@ async function loadItems() {
   if (selectedType) params.set('type', selectedType);
   if ($('#categoryFilter').value) params.set('category', $('#categoryFilter').value);
   if ($('#search').value.trim()) params.set('q', $('#search').value.trim());
+  if ($('#locationFilter').value.trim()) params.set('location', $('#locationFilter').value.trim());
   $('#items').innerHTML = '<div class="empty">Loading listings…</div>';
   try {
     const data = await api(`/items?${params}`);
@@ -193,6 +194,8 @@ $('#search').addEventListener('keydown', event => { if (event.key === 'Enter') $
 document.querySelectorAll('.filter').forEach(button => { button.onclick = () => { currentFilter = button.dataset.filter; $('#searchType').value = ''; updateFilters(); loadItems(); }; });
 $('#searchType').onchange = loadItems;
 $('#categoryFilter').onchange = loadItems;
+$('#locationFilter').addEventListener('change', loadItems);
+$('#locationFilter').addEventListener('keydown', event => { if (event.key === 'Enter') loadItems(); });
 $('#refresh').onclick = loadItems;
 function closeNavMenu() {
   $('.nav').classList.remove('menu-open');

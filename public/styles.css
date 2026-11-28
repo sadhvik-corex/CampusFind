@@ -586,3 +586,32 @@ select:focus-visible {
         max-width: 105px;
     }
 }
+
+#locationFilter {
+    flex: 1 1 190px;
+    min-width: 140px;
+    max-width: 260px;
+    padding: 9px;
+    border: 1px solid #333;
+    border-radius: 7px;
+    background: #1a1a1c;
+    color: #bbb;
+    font-size: 11px;
+}
+
+#locationFilter::placeholder {
+    color: #888;
+}
+
+#locationFilter:focus {
+    border-color: var(--coral);
+    outline: 2px solid #ff6b4a33;
+    outline-offset: 1px;
+}
+
+@media (max-width: 760px) {
+    #locationFilter {
+        flex: 1 1 140px;
+        max-width: none;
+    }
+}

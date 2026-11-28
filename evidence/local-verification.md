@@ -1,19 +1,32 @@
-# Local verification record
+# CampusFind verification record
 
-Date: 2026-11-27 (workspace date)
+Verification date: 2026-11-28
 
-## Actual results
+## Application and database
 
-- `npm test`: 4 Node contract tests passed, 0 failed. Checks branding/config, navbar breakpoints and menu hooks, frontend-to-route contracts, Postman collection structure/script syntax, manual guide/checklist, and secret/image URL rules. These are static contract tests, not live HTTP tests.
-- `node --check` over app JavaScript/test files: passed.
-- JSON parsing for `package.json`, `package-lock.json`, and `postman/CampusFind.postman_collection.json`: passed.
-- `npm ls --depth=0`: passed; declared dependencies are installed.
-- Postman collection contents: 26 described requests in five folders; collection structure and script syntax checked locally. Per the project owner's instruction, no Postman requests were executed.
-- `npm start`: exited before listening with `Missing MONGODB_URI or JWT_SECRET`. No `.env` is present; `.env.example` contains placeholders.
-- MongoDB HTTP flows: not run because no database URI or credentials are configured.
-- The earlier local commit was `7767ed8`; this verification and UI/documentation batch is recorded in the subsequent local commit. Check `git log` for its exact hash.
-- CLI availability: Git 2.51.0 is installed; `gh`, `atlas`, `mongosh`, `mongod`, `render`, `newman`, `postman`, and browser screenshot executables were not found.
-- GitHub, Atlas, and Render deployment: not performed; no remote, authentication, database configuration, or deployment URL is available to this workspace.
-- Screenshots: not captured because no browser screenshot executable is installed. Manual evidence instructions are in `docs/SCREENSHOT_CHECKLIST.md`.
+- Local startup with the existing ignored `.env` succeeded. `GET /api/health` returned the application's success response. The server calls `mongoose.connect()` before opening its HTTP listener.
+- The dedicated CampusFind MongoDB Atlas connection succeeded.
+- The Atlas database contains 11 item records: 10 newly created, clearly labelled fictional `CAMPUSFIND DEMO` records and one pre-existing record that was left unchanged. There are 2 users and 0 claims. No document contents or credentials were included in the count check.
+- The demonstration account is fictional and has the student role. Its password was generated randomly, stored only as a bcrypt hash, and was not displayed or recorded.
 
-No credentials, tokens, or private connection details are recorded in this evidence file.
+## Automated source checks
+
+- `npm.cmd test`: 4 contract tests passed, 0 failed. These inspect source/configuration and collection structure; they are not end-to-end API tests.
+
+## GitHub and Render
+
+- Private repository: `sadhvik-corex/CampusFind`, branch `main`; history was preserved and pushes were non-forced.
+- Render service: `campusfind-lost-and-found`, Free plan, Singapore; automatic deployment from `main` is enabled.
+- The latest checked deployment is live. The public website returned HTTP 200 and `/api/health` returned `success: true`.
+- The deployed health response also confirms database connectivity because the app does not listen before Atlas connects.
+- `.env` is ignored and is not tracked. Secret values were not printed or committed.
+
+## Manual testing and visual evidence
+
+- The Postman collection contains 26 requests in five folders, but no Postman requests have been executed. Postman was installed from its publisher package, but the Windows app did not expose a stable targetable window: launch reported `launched app did not expose a targetable window`, and accessibility capture then returned `Accessibility state unavailable` before the window disappeared.
+- No Postman result screenshots or saved browser screenshots are present. Do not report API test cases as passed until each is run and recorded through Postman.
+- The assignment instruction PDF and official Sai University report-template PDF were not present in the supplied attachment directory or project when checked. Exact template compliance cannot be verified until those source PDFs are available.
+
+## Uncommitted project changes
+
+At this verification, only `package.json` and `package-lock.json` retain pre-existing uncommitted changes. They remove the unused `cloudinary` and `multer` dependencies. They were reviewed but not included in deployment-documentation commits.
