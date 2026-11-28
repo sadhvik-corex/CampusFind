@@ -1,5 +1,20 @@
 # Testing and verification
 
+## Current mission status (2026-11-28)
+
+| Stage | Status | Evidence |
+|---|---|---|
+| GitHub | COMPLETE | Private repository `sadhvik-corex/CampusFind`; existing `main` history preserved and the deployment documentation commit pushed without force. |
+| MongoDB Atlas | COMPLETE | Dedicated `CampusFind` project and free M0 cluster in Mumbai. The `campusfind_app` user has `readWrite` on the `campusfind` database. Render Singapore CIDRs are configured on this project only. |
+| Render | LIVE | Free web service `campusfind-lost-and-found`, connected to the private repository's `main` branch. The latest pushed commit is live. |
+| Local application and Atlas | VERIFIED | Started the app with the local `.env`; `/api/health` returned success. The server listens only after the Atlas connection succeeds. |
+| Public application | VERIFIED | The deployed site returned HTTP 200, and `/api/health` returned the application success response. |
+| Secrets | CONFIGURED | Required environment variable keys are configured in Render. Values are kept out of source control and documentation; `.env` is not tracked. |
+| Postman execution | NOT RUN | The collection was not run. For manual API coverage, use [the manual guide](MANUAL_TESTING.md). |
+| Screenshots | NOT CAPTURED | Follow [the evidence checklist](SCREENSHOT_CHECKLIST.md) if screenshots are needed. |
+
+See [the deployment guide](DEPLOYMENT.md) for the live URL, Render configuration, Atlas network policy, and redeploy steps.
+
 ## Postman collection
 
 Import `postman/CampusFind.postman_collection.json` and follow [the manual guide](MANUAL_TESTING.md). The collection is named **CampusFind API Testing**, has five folders and 26 requests, and checks authentication, item CRUD/search, claim submit/history/review, validation, and authorization. It generates unique owner and claimant emails and captures JWTs, item IDs, and claim IDs. Collection variables persist between runs in Postman; if reusing them, the accounts created by the first run remain available for login.
