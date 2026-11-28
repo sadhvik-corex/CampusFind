@@ -10,7 +10,7 @@
 | Local application and Atlas | VERIFIED | Started the app with the local `.env`; `/api/health` returned success. The server listens only after the Atlas connection succeeds. |
 | Public application | VERIFIED | The deployed site returned HTTP 200, and `/api/health` returned the application success response. |
 | Demo sample data | VERIFIED | Atlas contains 10 clearly labelled fictional demo listings plus one pre-existing listing. Existing production data was left unchanged. |
-| Additional feature | IMPLEMENTED, LIVE UI TEST PENDING | The item API supports composable full-text search plus type, category, case-insensitive location substring, and status filters. The browser exposes keyword, type, category, and campus-location filters. |
+| Additional feature | LIVE UI VERIFIED | The live browser's campus-location filter narrowed results to the two matching demo listings. The API also supports type, category, status, and full-text search filters. |
 | Secrets | CONFIGURED | Required environment variable keys are configured in Render. Values are kept out of source control and documentation; `.env` is not tracked. |
 | Postman execution | NOT RUN | Postman is installed, but its desktop window did not remain targetable through the available Windows UI bridge. No API tests were claimed as passed. Follow [the manual guide](MANUAL_TESTING.md) when Postman UI is available. |
 | Screenshots | NOT CAPTURED | Genuine saved screenshots are still required. See [the evidence checklist](SCREENSHOT_CHECKLIST.md). |

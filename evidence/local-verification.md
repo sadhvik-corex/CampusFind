@@ -18,6 +18,7 @@ Verification date: 2026-11-28
 - Private repository: `sadhvik-corex/CampusFind`, branch `main`; history was preserved and pushes were non-forced.
 - Render service: `campusfind-lost-and-found`, Free plan, Singapore; automatic deployment from `main` is enabled.
 - The latest checked deployment is live. The public website returned HTTP 200 and `/api/health` returned `success: true`.
+- The live browser's campus-location filter returned exactly two matching fictional demo listings for a Library location query; no private record details were recorded.
 - The deployed health response also confirms database connectivity because the app does not listen before Atlas connects.
 - `.env` is ignored and is not tracked. Secret values were not printed or committed.
 

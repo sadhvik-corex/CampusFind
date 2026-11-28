@@ -81,7 +81,7 @@ Protected routes require a valid bearer token. Item edits and deletions require 
 
 ## Additional feature
 
-The listing board supports keyword, lost/found type, category, and campus-location filters together. The API also accepts a status filter and uses case-insensitive location matching. Do not say the filter cases have passed until they are run.
+The listing board supports keyword, lost/found type, category, and campus-location filters together. The API also accepts a status filter and uses case-insensitive location matching. A live browser check showed two listings for a Library location query; the Postman assertions still need to be executed.
 
 ## Security and limitations
 

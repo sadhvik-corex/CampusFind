@@ -10,7 +10,7 @@ Audit date: 2026-11-28. This checklist distinguishes source inspection and live 
 | Responsive homepage | Implemented in source; visual breakpoints not fully verified | Responsive CSS breakpoints and a mobile menu are present. Save desktop and mobile screenshots and inspect them visually. |
 | User authentication | Implemented; manual test pending | Registration, login, bcrypt password hashing, JWT issue/verification, and `/auth/me` exist. Not yet tested through Postman. |
 | Lost/found reporting | Implemented; manual test pending | Authenticated item creation and form validation exist. |
-| Search and filters | Implemented | UI supports keyword, lost/found type, category, and campus location. API supports full-text query, type, category, case-insensitive location substring, and status filters. |
+| Search and filters | Implemented; location smoke check passed | UI supports keyword, lost/found type, category, and campus location. The live location control returned two matching demo listings. API also supports full-text query, type, category, case-insensitive location substring, and status filters. |
 | Item detail and updates | Implemented; manual test pending | Public detail route; owner/admin edit and delete routes; UI details and owner actions are present. |
 | Claims management | Implemented; manual test pending | Authenticated claim submission, duplicate protection, claimant history, received claims, owner/admin review, and item status update are present. |
 | User dashboard | Implemented; manual test pending | Account modal displays owned listings and submitted/received claims. |
@@ -24,7 +24,7 @@ Audit date: 2026-11-28. This checklist distinguishes source inspection and live 
 | Item retrieval/update tests | Not executed | Routes and collection requests exist. |
 | Claim submission tests | Not executed | Routes and collection requests exist. |
 | Unauthorized-access tests | Not executed | Auth/admin middleware and collection cases exist. |
-| Additional/custom feature | Implemented; live UI test pending | Campus location can be combined with keyword, type, and category filters. The API also supports status. No instructor approval is claimed. |
+| Additional/custom feature | Implemented; live browser smoke check passed | Campus location can be combined with keyword, type, and category filters. A live UI location query returned two matching demo listings. Full Postman coverage is still pending. No instructor approval is claimed. |
 | At least 10 sample records | Complete | Ten fictional records titled `CAMPUSFIND DEMO ...` were added. One pre-existing record was preserved. No real student data was used in demo records. |
 | GitHub repository | Complete | Private `sadhvik-corex/CampusFind`, `main`, history preserved, no force-push. |
 | Deployment | Complete | Free Render Singapore web service; automatic deploy on `main`; deployed health check succeeds. |
