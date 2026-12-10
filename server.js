@@ -1,8 +1,6 @@
 require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
-const User = require('./src/models/User');
 const path = require('path');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -32,28 +30,6 @@ app.use('/api/auth', require('./src/routes/authRoutes'));
 app.use('/api/items', require('./src/routes/itemRoutes'));
 app.use('/api/claims', require('./src/routes/claimRoutes'));
 app.use('/api/admin', require('./src/routes/adminRoutes'));
-app.post('/api/setup-admin', async (req, res) => {
-  if (process.env.NODE_ENV !== 'production' || req.get('x-admin-bootstrap-key') !== process.env.JWT_SECRET) return res.status(404).json({ success: false, message: 'Route not found' });
-  const { name, email, password } = req.body || {};
-  if (typeof name !== 'string' || !name.trim() || typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) return res.status(400).json({ success: false, message: 'Name, email and password are required.' });
-  try {
-    const normalizedEmail = email.trim().toLowerCase();
-    const user = await User.findOne({ email: normalizedEmail });
-    const passwordHash = await bcrypt.hash(password, 12);
-    if (user) {
-      user.name = name.trim();
-      user.password = passwordHash;
-      user.role = 'admin';
-      await user.save();
-    } else {
-      await User.create({ name: name.trim(), email: normalizedEmail, password: passwordHash, role: 'admin' });
-    }
-    res.json({ success: true });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: 'Admin setup failed.' });
-  }
-});
 
 app.use((req, res) => res.status(404).json({ success: false, message: 'Route not found' }));
 app.use((err, req, res, next) => {
