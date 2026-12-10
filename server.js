@@ -23,6 +23,7 @@ app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use(express.static(path.join(__dirname, 'public')));
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 app.get('/api/health', (req, res) => res.json({ success: true, message: 'REUNITE API is running', timestamp: new Date().toISOString() }));
 app.use('/api/auth', require('./src/routes/authRoutes'));

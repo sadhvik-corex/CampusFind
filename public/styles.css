@@ -335,6 +335,14 @@ footer .brand {
     line-height: 1.6;
 }
 
+.admin-console-link {
+    display: inline-block;
+    margin-top: 12px;
+    color: #ffb3a3;
+    font-size: 10px;
+    text-decoration: none;
+}
+
 .row-actions {
     display: flex;
     flex-wrap: wrap;

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07080a">
+  <meta name="description" content="CampusFind administrator dashboard">
+  <title>Admin Dashboard · CampusFind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-page">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><div class="grain"></div></div>
+  <header class="nav admin-nav">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">CF</span>CampusFind</a>
+    <span class="admin-label">ADMIN CONSOLE</span>
+    <div class="nav-actions">
+      <a class="text-btn" href="/">Back to listings</a>
+      <button class="text-btn hidden" id="logoutBtn" type="button">Log out</button>
+    </div>
+  </header>
+  <main class="admin-main">
+    <div id="adminApp" aria-live="polite"><div class="admin-loading">Checking administrator access…</div></div>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="admin.js" defer></script>
+</body>
+</html>
