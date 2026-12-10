@@ -40,14 +40,14 @@ function clearSession() {
 
 function showLogin(message = '') {
   clearSession();
-  app.innerHTML = `<section class="admin-auth"><span class="eyebrow">RESTRICTED AREA</span><h1>Admin sign in</h1><p class="admin-copy">Use an existing CampusFind administrator account to open the console.</p>${message ? `<p class="admin-error">${escapeHtml(message)}</p>` : ''}<form id="adminLogin"><label class="field">Email address<input name="email" type="email" required autocomplete="username"></label><label class="field">Password<input name="password" type="password" required autocomplete="current-password"></label><button class="key" type="submit">Open dashboard →</button></form><a class="admin-back" href="/">Return to CampusFind</a></section>`;
+  app.innerHTML = `<section class="admin-auth"><span class="eyebrow">RESTRICTED AREA</span><h1>Admin sign in</h1><p class="admin-copy">Enter the administrator passkey to open the console.</p>${message ? `<p class="admin-error">${escapeHtml(message)}</p>` : ''}<form id="adminLogin"><label class="field">Admin passkey<input name="passkey" type="password" required inputmode="numeric" autocomplete="current-password" placeholder="Enter passkey"></label><button class="key" type="submit">Open dashboard →</button></form><a class="admin-back" href="/">Return to CampusFind</a></section>`;
   document.querySelector('#adminLogin').addEventListener('submit', async event => {
     event.preventDefault();
     const submit = event.currentTarget.querySelector('button[type="submit"]');
     submit.disabled = true;
     try {
       const body = Object.fromEntries(new FormData(event.currentTarget));
-      const data = await api('/auth/login', { method: 'POST', body: JSON.stringify(body) });
+      const data = await api('/auth/admin-login', { method: 'POST', body: JSON.stringify(body) });
       token = data.token;
       localStorage.setItem(TOKEN_KEY, token);
       await startDashboard();
